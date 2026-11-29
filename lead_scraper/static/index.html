@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <title>LeadForge — Lead Discovery, Contact Scraper &amp; Verification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-title">LeadForge</h1>
+          <p class="brand-subtitle">Business Discovery, Verification &amp; Contact Scraper</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="sr-only" for="datasetSelect">Datasets</label>
+        <select id="datasetSelect" class="select-control" aria-label="Datasets">
+          <option value="">Loading...</option>
+        </select>
+        <a id="downloadXlsxBtn" class="btn btn-primary disabled" href="#" download aria-disabled="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Export .xlsx
+        </a>
+        <a id="downloadCsvBtn" class="btn btn-secondary disabled" href="#" download aria-disabled="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          Export .csv
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="panel runner-panel" aria-label="Run new lead extraction job">
+      <div class="panel-header">
+        <div class="mode-tabs" role="tablist" aria-label="Mode">
+          <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="pipeline">
+            4-Stage Pipeline
+          </button>
+          <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="scrape">
+            Websites
+          </button>
+          <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="verify">
+            Verify
+          </button>
+        </div>
+        <span id="statusBanner" class="status-pill" role="status" aria-live="polite">Ready</span>
+      </div>
+
+      <form id="runForm" class="runner-form">
+        <div id="localFields" class="form-grid">
+          <div class="field">
+            <label for="categoryInput">Business Category</label>
+            <input id="categoryInput" type="text" placeholder="e.g. auto repair, dentist, coffee shop" value="auto repair" />
+          </div>
+          <div class="field">
+            <label for="locationInput">City / Location</label>
+            <input id="locationInput" type="text" placeholder="e.g. Sioux Falls, SD" value="Sioux Falls, SD" />
+          </div>
+          <div class="field field-sm">
+            <label for="limitInput">Max Results</label>
+            <input id="limitInput" type="number" min="1" max="100" value="15" />
+          </div>
+          <div class="field field-sm">
+            <label for="providerSelect">Source</label>
+            <select id="providerSelect">
+              <option value="auto">Auto (OSM / Google)</option>
+              <option value="osm">OpenStreetMap (Free)</option>
+              <option value="google">Google Places (API Key)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="urlsField" class="field hidden">
+          <label for="urlsInput" id="urlsLabel">Company Websites or Domains (one per line)</label>
+          <textarea id="urlsInput" rows="3" placeholder="stripe.com&#10;https://linear.app"></textarea>
+        </div>
+
+        <div class="form-footer">
+          <div class="toggles">
+            <label class="checkbox-label" id="requireContactWrap">
+              <input id="requireContactCheck" type="checkbox" checked />
+              <span>Require phone or email</span>
+            </label>
+            <label class="checkbox-label" id="scrapeDiscoveredWrap">
+              <input id="scrapeDiscoveredCheck" type="checkbox" checked />
+              <span>Crawl working websites</span>
+            </label>
+            <label class="checkbox-label">
+              <input id="smtpVerifyCheck" type="checkbox" />
+              <span>SMTP check</span>
+            </label>
+          </div>
+          <div class="run-actions">
+            <div class="field-inline">
+              <label class="sr-only" for="outputNameInput">File name</label>
+              <input id="outputNameInput" type="text" placeholder="File name" />
+            </div>
+            <button id="runBtn" type="submit" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              Run
+            </button>
+          </div>
+        </div>
+        <p id="formError" class="form-error hidden" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="kpi-grid" aria-label="Summary">
+      <article class="kpi-card">
+        <span class="kpi-label">Leads</span>
+        <strong id="kpiLeads" class="kpi-value">0</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Working Websites</span>
+        <strong id="kpiWebsites" class="kpi-value">0</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Emails</span>
+        <strong id="kpiEmails" class="kpi-value">0</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Phones</span>
+        <strong id="kpiPhones" class="kpi-value">0</strong>
+      </article>
+    </section>
+
+    <section id="stageStrip" class="stage-strip hidden" aria-label="4-stage funnel">
+      <span class="stage-item">1. Discovered: <strong id="st1">0</strong></span>
+      <span class="stage-sep" aria-hidden="true">/</span>
+      <span class="stage-item">2. Working Sites: <strong id="st2">0</strong></span>
+      <span class="stage-sep" aria-hidden="true">/</span>
+      <span class="stage-item">3. Pages Crawled: <strong id="st3">0</strong></span>
+      <span class="stage-sep" aria-hidden="true">/</span>
+      <span class="stage-item">4. Final Leads: <strong id="st4">0</strong></span>
+    </section>
+
+    <section class="panel table-panel" aria-label="Scraped data and spreadsheet preview">
+      <div class="table-toolbar">
+        <div class="sheet-tabs" role="tablist" aria-label="Spreadsheet sheets">
+          <button type="button" class="sheet-tab active" role="tab" aria-selected="true" data-sheet="leads">
+            Leads <span id="badgeLeads" class="count-badge">0</span>
+          </button>
+          <button type="button" class="sheet-tab" role="tab" aria-selected="false" data-sheet="emails">
+            Email Verification <span id="badgeEmails" class="count-badge">0</span>
+          </button>
+          <button type="button" class="sheet-tab" role="tab" aria-selected="false" data-sheet="domains">
+            Domain Checks <span id="badgeDomains" class="count-badge">0</span>
+          </button>
+        </div>
+
+        <div class="filter-controls">
+          <div class="filter-chips" id="leadFilterChips">
+            <button type="button" class="chip active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter="has_email">Has Email</button>
+            <button type="button" class="chip" data-filter="has_phone">Has Phone</button>
+            <button type="button" class="chip" data-filter="has_website">Has Website</button>
+          </div>
+          <label class="sr-only" for="searchInput">Filter rows</label>
+          <input id="searchInput" type="search" class="search-input" placeholder="Search company, city, email, domain..." />
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table id="dataTable">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody">
+            <tr>
+              <td class="empty-state" colspan="8">Run a search above or select a saved spreadsheet to inspect leads.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
